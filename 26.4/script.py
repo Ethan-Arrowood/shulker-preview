@@ -139,7 +139,7 @@ def main():
                result.append(char_cache['external'][appearance_hash][0])
             else:
                if is_override:
-                  # only the default state of each item gets dumped
+                  # states with a regular model don't get dumped
                   block_image = render_cube(jar, model)
                else:
                   block_image = f'../block images/{item}.png'
@@ -150,13 +150,24 @@ def main():
                   char_cache['external'][appearance_hash] = (chars, block_image)
                   result.append(chars)
          return result
+      def load_dumped_state(item, value):
+         # states drawn by a special renderer have no model file, so they're dumped as separate images
+         block_image = f'../block images/{item}.{value}.png'
+         if not os.path.exists(block_image):
+            return []
+         chars = new_sprite(char_cache, False)
+         char_cache['external'][hash(f'{item}.{value}')] = (chars, block_image)
+         return [chars]
       for item in item_list:
          model_name = f'item/{item}'
          model = get_model(jar, model_cache, model_name)
          textures = load_textures(item, model)
          overrides = []
          for predicate,override_model in get_overrides(jar, item):
-            override = load_textures(item, get_model(jar, model_cache, override_model), True) if override_model is not None else []
+            if override_model is not None:
+               override = load_textures(item, get_model(jar, model_cache, override_model), True)
+            else:
+               override = load_dumped_state(item, predicate[1])
             if len(override) > 0:
                overrides.append((predicate, override))
             else:

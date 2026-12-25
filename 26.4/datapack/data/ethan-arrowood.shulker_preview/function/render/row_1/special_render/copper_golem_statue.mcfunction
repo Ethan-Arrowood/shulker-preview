@@ -1,0 +1,5 @@
+# generated from the copper_golem_statue item definition
+execute if data storage ethan-arrowood.shulker_preview:data item.components."minecraft:block_state"{copper_golem_pose:"sitting"} run return run data modify storage ethan-arrowood.shulker_preview:data tooltip append value {translate:"ethan-arrowood.shulker_preview.override.minecraft:copper_golem_statue.0.1"}
+execute if data storage ethan-arrowood.shulker_preview:data item.components."minecraft:block_state"{copper_golem_pose:"running"} run return run data modify storage ethan-arrowood.shulker_preview:data tooltip append value {translate:"ethan-arrowood.shulker_preview.override.minecraft:copper_golem_statue.1.1"}
+execute if data storage ethan-arrowood.shulker_preview:data item.components."minecraft:block_state"{copper_golem_pose:"star"} run return run data modify storage ethan-arrowood.shulker_preview:data tooltip append value {translate:"ethan-arrowood.shulker_preview.override.minecraft:copper_golem_statue.2.1"}
+data modify storage ethan-arrowood.shulker_preview:data tooltip append value {translate:"ethan-arrowood.shulker_preview.item.minecraft:copper_golem_statue.1"}
