@@ -83,6 +83,9 @@ Current 26.4 version (also works on 26.4.1)
 + Updated pack formats: data pack 129.0, resource pack 104.0
 + Tooltips opt out of 26.4's new line wrapping (`split_lines`), which would otherwise break up the preview
 + Boxes processed by an older pack are refreshed automatically when they enter your inventory
++ Dyed leather and wolf armor show their color again, and dyed horse armor shows its overlay
++ Light levels, loaded crossbows, broken elytra, full beehives and bee nests, and test block modes show their own icons again
++ Unknown items show the missing texture icon instead of a raw translation key
 
 26.3 version
 + All 26.3 items (poplar wood set, concrete and wool slabs/stairs, cushions, straw bed, shrubs, shelf mushroom, explorer maps)
