@@ -6,6 +6,7 @@ A vanilla **data pack + resource pack** that shows a live preview of a shulker b
 
 |Version|Download|
 |---|---|
+|Minecraft 26.4 / 26.4.1|• [Data Pack](26.4/Shulker%20Preview%20Data%20Pack%20(26.4).zip?raw=1)<br>• [Resource Pack](26.4/Shulker%20Preview%20Resource%20Pack%20(26.4).zip?raw=1)<br>• [Dark Theme](26.4/Shulker%20Preview%20Dark%20Theme%20(26.4).zip?raw=1) (optional, on top of the resource pack)|
 |Minecraft 26.3|• [Data Pack](26.3/Shulker%20Preview%20Data%20Pack%20(26.3).zip?raw=1)<br>• [Resource Pack](26.3/Shulker%20Preview%20Resource%20Pack%20(26.3).zip?raw=1)<br>• [Dark Theme](26.3/Shulker%20Preview%20Dark%20Theme%20(26.3).zip?raw=1) (optional, on top of the resource pack)|
 |Minecraft 26.2|• [Data Pack](26.2/Shulker%20Preview%20Data%20Pack%20(26.2).zip?raw=1)<br>• [Resource Pack](26.2/Shulker%20Preview%20Resource%20Pack%20(26.2).zip?raw=1)<br>• [Dark Theme](26.2/Shulker%20Preview%20Dark%20Theme%20(26.2).zip?raw=1) (optional, on top of the resource pack)|
 |Minecraft 26.1|• [Data Pack](26.1/Shulker%20Preview%20Data%20Pack%20(26.1).zip?raw=1)<br>• [Resource Pack](26.1/Shulker%20Preview%20Resource%20Pack%20(26.1).zip?raw=1)<br>• [Dark Theme](26.1/Shulker%20Preview%20Dark%20Theme%20(26.1).zip?raw=1) (optional, on top of the resource pack)|
@@ -77,7 +78,13 @@ This is a fork of [tryashtar's Shulker Preview](https://github.com/tryashtar/shu
 For the 1.14–1.21 history, see the [original project](https://github.com/tryashtar/shulker-preview).
 
 ```diff
-Current 26.3 version
+Current 26.4 version (also works on 26.4.1)
++ All 26.4 items (calcite, polished calcite, snow brick, and packed ice brick families, brittle ice, ice crystal, icicle, ice ball, frostbite spawn egg, new music disc)
++ Updated pack formats: data pack 129.0, resource pack 104.0
++ Tooltips opt out of 26.4's new line wrapping (`split_lines`), which would otherwise break up the preview
++ Boxes processed by the 26.2 or 26.3 pack display correctly wherever they are stored, and are refreshed when they enter your inventory
+
+26.3 version
 + All 26.3 items (poplar wood set, concrete and wool slabs/stairs, cushions, straw bed, shrubs, shelf mushroom, explorer maps)
 + Updated pack formats: data pack 121.0, resource pack 97.1
 + Item modifiers updated to the 26.3 format (`function` -> `type`, explicit `sequence`)
@@ -131,7 +138,7 @@ Everything else in `datapack/` (detection advancements, `shulker_box/`, `ender_c
 3. In `<new>/script.py`, set `target_version` / `jar_target` / `export_version`.
 4. Bump all three `pack.mcmeta` files by hand (`script.py` does not write them). The format numbers are in `version.json` inside the new version's game jar (`pack_version` → `data_major.minor` / `resource_major.minor`).
 5. Dump images in-game (F7 + F8), run `tools/block-image-dumper/process.py`, then `python3 script.py` and triage its `WARNING:` lines — new block items missing renders show up here.
-6. Check the hand-written source against the version's [technical changelog](https://misode.github.io/changelog/) — `script.py` won't catch format changes in item modifiers, advancements, or the components the functions read (26.3 renamed item modifier `function` -> `type`, required an explicit `sequence` for multi-step modifiers, and turned `pot_decorations` into an object). A broken item modifier stops the **whole world** from loading, so load the data pack once and check the log before anything else.
+6. Check the hand-written source against the version's [technical changelog](https://misode.github.io/changelog/) — `script.py` won't catch format changes in item modifiers, advancements, or the components the functions read (26.3 renamed item modifier `function` -> `type`, required an explicit `sequence` for multi-step modifiers, and turned `pot_decorations` into an object; 26.4 started wrapping item tooltips at 170px unless `tooltip_display` sets `split_lines: false`). A broken item modifier stops the **whole world** from loading, so load the data pack once and check the log before anything else.
 7. Deploy with `tools/deploy-packs.sh <new>`, verify in-game, then update the README downloads table and changelog.
 
 #### Known issues (26.1)
