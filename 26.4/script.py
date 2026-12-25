@@ -39,6 +39,9 @@ def main():
    dura_overlay = get_space(space_provider, char_cache, -16)
    banner_overlay = get_space(space_provider, char_cache, -17)
    row_end = get_space(space_provider, char_cache, -162)
+   # start the background at -7, not -4: its right edge must stay within the 170px where 26.4 wraps
+   # item tooltips, or boxes the data pack hasn't refreshed to split_lines:false break into strips
+   tooltip_start = get_space(space_provider, char_cache, -7)
    lang = {"ethan-arrowood.shulker_preview.translate":"%2$s"}
    for tex, tip, bottom in [('shulker_box', 'shulker', 20), ('generic_54', 'ender', 27)]:
       ascent = 8
@@ -56,7 +59,7 @@ def main():
             font.append({"type": "bitmap", "file": f"minecraft:gui/container/{tex}.png", "ascent": -32768, "height": -section['height'], "chars": negative})
             ascent -= section['height']
             text += pos + neg + overlay_offset
-      lang[f"ethan-arrowood.shulker_preview.{tip}_tooltip"] = tooltip_push_back + text + tooltip_push_fwd
+      lang[f"ethan-arrowood.shulker_preview.{tip}_tooltip"] = tooltip_start + text + tooltip_push_fwd
    lang['ethan-arrowood.shulker_preview.empty_slot'] = empty_slot
    lang['ethan-arrowood.shulker_preview.row_end'] = row_end
    lang['ethan-arrowood.shulker_preview.overlay'] = back_a_tad
