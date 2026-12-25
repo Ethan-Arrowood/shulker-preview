@@ -1,3 +1,10 @@
 {
-   "values": []
+   "values": [
+      "bee_nest",
+      "beehive",
+      "crossbow",
+      "elytra",
+      "light",
+      "test_block"
+   ]
 }

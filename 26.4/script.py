@@ -64,10 +64,12 @@ def main():
    lang['ethan-arrowood.shulker_preview.row_end'] = row_end
    lang['ethan-arrowood.shulker_preview.overlay'] = back_a_tad
    lang['ethan-arrowood.shulker_preview.overlay_done'] = small_space
-   char_cache['generated']['ethan-arrowood.shulker_preview:missingno'] = new_sprite(char_cache, True)
+   missingno = new_sprite(char_cache, True)
+   char_cache['generated']['ethan-arrowood.shulker_preview:missingno'] = missingno
+   for row in range(0, 3):
+      lang[f'ethan-arrowood.shulker_preview.missingno.{row}'] = missingno['rows'][row] + missingno['negative'] + next_slot
    special_render_tag = ['#ethan-arrowood.shulker_preview:special_render/overrides']
    override_items = {}
-   block_model_maps = {'item/bee_nest_honey': 'bee_nest_full', 'item/beehive_honey': 'beehive_full'}
    hardcoded_items = {
       'grass_colored': {"vine":0x48b518,"lily_pad":0x71c35c,"short_grass":0x7bbd6b,"fern":0x7bbd6b,"tall_grass":0x7bbd6b,"large_fern":0x7bbd6b,"bush":0x7bbd6b}
    }
@@ -121,8 +123,8 @@ def main():
    with zipfile.ZipFile(jar_path, 'r') as jar:
       with io.TextIOWrapper(jar.open('data/minecraft/tags/item/cauldron_can_remove_dye.json'), encoding='utf-8') as model_file:
          vanilla_dyeables = json.load(model_file)['values']
-      def load_textures(item, model, model_name):
-         result = {'base':[],'overrides':[]}
+      def load_textures(item, model, is_override=False):
+         result = []
          if model.get('generated', False):
             layer = 0
             while f'layer{layer}' in model['textures']:
@@ -132,46 +134,53 @@ def main():
                   if texture == 'minecraft:block/sculk_vein':
                      chars['anim_height'] = 4
                   char_cache['generated'][texture] = chars
-               result['base'].append(char_cache['generated'][texture])
+               result.append(char_cache['generated'][texture])
                layer += 1
          else:
             appearance_hash = calculate_appearance_hash(item, model)
             if appearance_hash in char_cache['external']:
-               result['base'].append(char_cache['external'][appearance_hash][0])
+               result.append(char_cache['external'][appearance_hash][0])
             else:
-               block_image_name = block_model_maps.get(model_name, item)
-               block_image = f'../block images/{block_image_name}.png'
-               if os.path.exists(block_image):
+               if is_override:
+                  # only the default state of each item gets dumped
+                  block_image = render_cube(jar, model)
+               else:
+                  block_image = f'../block images/{item}.png'
+                  if not os.path.exists(block_image):
+                     block_image = None
+               if block_image is not None:
                   chars = new_sprite(char_cache, False)
                   char_cache['external'][appearance_hash] = (chars, block_image)
-                  result['base'].append(chars)
-         for override in model['overrides']:
-            predicate = override['predicate']
-            if not ('pulling' in predicate or 'pull' in predicate or 'brushing' in predicate or 'time' in predicate or 'angle' in predicate or 'cast' in predicate or 'tooting' in predicate or 'blocking' in predicate or 'trim_type' in predicate):
-               submodel = get_model(jar, model_cache, override['model'])
-               textures = load_textures(item, submodel, override['model'])
-               result['overrides'].append((predicate, textures['base']))
+                  result.append(chars)
          return result
       for item in item_list:
          model_name = f'item/{item}'
          model = get_model(jar, model_cache, model_name)
-         textures = load_textures(item, model, model_name)
-         if len(textures['base']) > 0:
-            if with_namespace(item) in vanilla_dyeables:
-               if item in ('leather_chestplate', 'leather_horse_armor'):
-                  if len(textures['base']) < 2:
-                     textures['base'].append(None)
-                  textures['base'][1] = {'rows':[one_space, one_space, one_space], 'negative': ''}
-               add_layered_translations(with_namespace(item), textures['base'], lang, next_slot, overlay_offset)
-               if item == 'wolf_armor':
-                  add_normal_translations('item', with_namespace(item), [textures['base'][0]], lang, next_slot, small_space, overlay_offset)
-            elif item in colorable_items['potion'] or item in colorable_items['star']:
-               add_layered_translations(with_namespace(item), textures['base'], lang, next_slot, overlay_offset)
+         textures = load_textures(item, model)
+         overrides = []
+         for predicate,override_model in get_overrides(jar, item):
+            override = load_textures(item, get_model(jar, model_cache, override_model), True) if override_model is not None else []
+            if len(override) > 0:
+               overrides.append((predicate, override))
             else:
-               add_normal_translations('item', with_namespace(item), textures['base'], lang, next_slot, small_space, overlay_offset)
-               if len(textures['overrides']) > 0:
-                  override_items[item] = [x[0] for x in textures['overrides']]
-                  for num,(_,override) in enumerate(textures['overrides']):
+               print(f'WARNING: {item} state {predicate} not handled (shows its default look)')
+         if len(textures) > 0:
+            if with_namespace(item) in vanilla_dyeables:
+               if item == 'leather_chestplate':
+                  # its overlay texture is fully transparent
+                  textures[1] = {'rows':[one_space, one_space, one_space], 'negative': ''}
+               # wolf armor has a separate model with an extra layer when dyed
+               dyed = [x[1] for x in overrides if x[0] == ('dyed', True)]
+               add_layered_translations(with_namespace(item), dyed[0] if dyed else textures, lang, next_slot, overlay_offset)
+               if dyed:
+                  add_normal_translations('item', with_namespace(item), textures, lang, next_slot, small_space, overlay_offset)
+            elif item in colorable_items['potion'] or item in colorable_items['star']:
+               add_layered_translations(with_namespace(item), textures, lang, next_slot, overlay_offset)
+            else:
+               add_normal_translations('item', with_namespace(item), textures, lang, next_slot, small_space, overlay_offset)
+               if len(overrides) > 0:
+                  override_items[item] = [x[0] for x in overrides]
+                  for num,(_,override) in enumerate(overrides):
                      add_normal_translations('override', with_namespace(item) + '.' + str(num), override, lang, next_slot, small_space, overlay_offset)
          else:
             print(f'WARNING: {item} not handled!')
@@ -354,7 +363,7 @@ def main():
       write_lines([
          '# dyeable items can be any color, so a macro is needed',
          'data modify storage ethan-arrowood.shulker_preview:data item merge value {red:"a0",green:"65",blue:"40"}',
-         'execute store success score #has_color shulker_preview store result score #color shulker_preview run data get storage ethan-arrowood.shulker_preview:data item.components."minecraft:dyed_color".rgb',
+         'execute store success score #has_color shulker_preview store result score #color shulker_preview run data get storage ethan-arrowood.shulker_preview:data item.components."minecraft:dyed_color"',
          'execute if score #has_color shulker_preview matches 1 run function ethan-arrowood.shulker_preview:render/convert_color',
          f'function ethan-arrowood.shulker_preview:render/row_{row}/special_render/dyeable2 with storage ethan-arrowood.shulker_preview:data item',
       ], f'datapack/data/ethan-arrowood.shulker_preview/function/render/row_{row}/special_render/dyeable1.mcfunction')
@@ -509,43 +518,24 @@ def main():
       ]
       write_lines(bundle_bar, f'datapack/data/ethan-arrowood.shulker_preview/function/render/row_{row}/overlay/bundle_bar.mcfunction')
       override_fn = [
-         '# these items have model override predicates, requiring special checks to render properly'
+         '# these items change models based on their components, requiring special checks to render properly'
       ]
       for item,predicates in override_items.items():
          override_fn.append(f'execute if items entity @s contents {item} run return run function ethan-arrowood.shulker_preview:render/row_{row}/special_render/{item} with storage ethan-arrowood.shulker_preview:data item')
          specific_fn = [
-            f'# generated from the {item} model file'
+            f'# generated from the {item} item definition'
          ]
-         light_check = False
-         for num,predicate in reversed(list(enumerate(predicates))):
-            if predicate.get('charged', 0) == 1 and predicate.get('firework', 0) == 1:
-               del predicate['charged']
-            test = []
-            for check,value in predicate.items():
-               if check == 'charged':
-                  test.append('if data storage ethan-arrowood.shulker_preview:data item.components."minecraft:charged_projectiles"[0]')
-               elif check == 'firework':
-                  test.append('if data storage ethan-arrowood.shulker_preview:data item.components."minecraft:charged_projectiles"[{id:"minecraft:firework_rocket"}]')
-               elif check == 'level':
-                  level = int(value*16)
-                  test.append(f'if data storage ethan-arrowood.shulker_preview:data item.components."minecraft:block_state"{{level:"{level}"}}')
-                  light_check = True
-               elif check == 'filled':
-                  test.append('if items entity @s contents *[bundle_contents~{items:{size:{min:1}}}]')
-               elif check == 'broken':
-                  test.append('if items entity @s contents *[damage~{durability:{max:0}}]')
-               elif check == 'honey_level':
-                  if value == 1:
-                     test.append('if data storage ethan-arrowood.shulker_preview:data item.components."minecraft:block_state"{honey_level:"5"}')
-                  else:
-                     test.append('unless data storage ethan-arrowood.shulker_preview:data item.components."minecraft:block_state"{honey_level:"5"}')
-               elif check == 'mode':
-                  test.append(f'if data storage ethan-arrowood.shulker_preview:data item.components."minecraft:block_state"{{mode:"{value}"}}')
-               else:
-                  print(f'WARNING: unknown predicate {check} in item {item}')
-            specific_fn.append(f'execute {" ".join(test)} run return run data modify storage ethan-arrowood.shulker_preview:data tooltip append value {{translate:"ethan-arrowood.shulker_preview.override.minecraft:{item}.{num}.{row}"}}')
-         if light_check:
-            specific_fn.insert(1, 'execute unless data storage ethan-arrowood.shulker_preview:data item.components."minecraft:block_state".level run data modify storage ethan-arrowood.shulker_preview:data item.components."minecraft:block_state".level set value "15"')
+         for num,(check,value) in enumerate(predicates):
+            if check == 'charge_type':
+               test = 'if data storage ethan-arrowood.shulker_preview:data item.components."minecraft:charged_projectiles"[0]'
+               rocket = 'data storage ethan-arrowood.shulker_preview:data item.components."minecraft:charged_projectiles"[{id:"minecraft:firework_rocket"}]'
+               test += f' if {rocket}' if value == 'rocket' else f' unless {rocket}'
+            elif check == 'broken':
+               # items count as broken one point before their durability runs out
+               test = 'if items entity @s contents *[damage~{durability:{max:1}}]'
+            else:
+               test = f'if data storage ethan-arrowood.shulker_preview:data item.components."minecraft:block_state"{{{check}:"{value}"}}'
+            specific_fn.append(f'execute {test} run return run data modify storage ethan-arrowood.shulker_preview:data tooltip append value {{translate:"ethan-arrowood.shulker_preview.override.minecraft:{item}.{num}.{row}"}}')
          specific_fn.append(f'data modify storage ethan-arrowood.shulker_preview:data tooltip append value {{translate:"ethan-arrowood.shulker_preview.item.minecraft:{item}.{row}"}}')
          write_lines(specific_fn, f'datapack/data/ethan-arrowood.shulker_preview/function/render/row_{row}/special_render/{item}.mcfunction')
       write_lines(override_fn, f'datapack/data/ethan-arrowood.shulker_preview/function/render/row_{row}/special_render/overrides.mcfunction')
@@ -668,8 +658,8 @@ def create_image(grid, icon_size):
          continue
       x = pos[1] * icon_size
       y = pos[0] * icon_size
-      path = icon[1][1]
-      with PIL.Image.open(path).convert('RGBA') as sprite:
+      source = icon[1][1]
+      with (PIL.Image.open(source) if isinstance(source, str) else source).convert('RGBA') as sprite:
          for corner in (0, icon_size - 1):
             r,g,b,a = sprite.getpixel((corner, corner))
             if a == 0:
@@ -731,8 +721,6 @@ def get_model(jar, cache, identifier):
          model = {}
    if 'textures' not in model:
       model['textures'] = {}
-   if 'overrides' not in model:
-      model['overrides'] = []
    parent_name = model.get('parent')
    if parent_name is not None:
       parent_name = with_namespace(parent_name)
@@ -749,6 +737,68 @@ def get_model(jar, cache, identifier):
             model['elements'] = parent['elements']
    cache[identifier] = model
    return model
+
+def get_overrides(jar, item):
+   # find the models an item can switch to based on its components, as ((check, value), model) pairs
+   # the model is None if it's not a regular model file
+   with io.TextIOWrapper(jar.open(f'assets/minecraft/items/{item}.json'), encoding='utf-8') as file:
+      node = json.load(file)['model']
+   result = []
+   def add(check, value, submodel):
+      result.append(((check, value), submodel.get('model') if submodel['type'] == 'minecraft:model' else None))
+   while True:
+      kind = node['type']
+      prop = node.get('property')
+      if kind == 'minecraft:condition':
+         if prop == 'minecraft:broken':
+            add('broken', True, node['on_true'])
+         elif prop == 'minecraft:has_component' and node['component'] == 'minecraft:dyed_color':
+            add('dyed', True, node['on_true'])
+         # any other condition is about how the item is being used, so it never applies in a box
+         node = node['on_false']
+      elif kind == 'minecraft:select':
+         if prop in ('minecraft:block_state', 'minecraft:charge_type'):
+            check = node['block_state_property'] if prop == 'minecraft:block_state' else 'charge_type'
+            for case in node['cases']:
+               for value in case['when'] if isinstance(case['when'], list) else [case['when']]:
+                  if case['model'] != node.get('fallback'):
+                     add(check, value, case['model'])
+         # trims are rendered as overlays, and the rest depend on the world or the viewer
+         if 'fallback' not in node:
+            return result
+         node = node['fallback']
+      else:
+         return result
+
+def render_cube(jar, model):
+   # draw a full block the way the inventory does, matching the dumped block images
+   # each face has a shade and the screen positions of its texture's top left, top right, and bottom left corners
+   elements = model.get('elements', [])
+   if len(elements) != 1 or elements[0]['from'] != [0, 0, 0] or elements[0]['to'] != [16, 16, 16]:
+      return None
+   x, y, h = 20 * math.sqrt(2), 10 * math.sqrt(2), 20 * math.sqrt(3)
+   top = 32 - h / 2
+   faces = {
+      'up': (1, (32 + x, top), (32, top + y), (32, top - y)),
+      'north': (0.4, (32, top + y), (32 + x, top), (32, top + y + h)),
+      'east': (0.65, (32 - x, top), (32, top + y), (32 - x, top + h))
+   }
+   rows, columns = numpy.mgrid[0:64, 0:64] + 0.5
+   result = numpy.zeros((64, 64, 4), dtype=numpy.uint8)
+   for face,(shade,origin,right,down) in faces.items():
+      texture = elements[0]['faces'][face]['texture']
+      while texture.startswith('#'):
+         texture = model['textures'][texture[1:]]
+      namespace, path = with_namespace(texture).split(':')
+      with jar.open(f'assets/{namespace}/textures/{path}.png') as file:
+         pixels = numpy.array(PIL.Image.open(file).convert('RGBA'))
+      to_texture = numpy.linalg.inv([[right[0] - origin[0], down[0] - origin[0]], [right[1] - origin[1], down[1] - origin[1]]])
+      dx, dy = columns - origin[0], rows - origin[1]
+      u = numpy.floor((to_texture[0][0] * dx + to_texture[0][1] * dy) * pixels.shape[1]).astype(int)
+      v = numpy.floor((to_texture[1][0] * dx + to_texture[1][1] * dy) * pixels.shape[0]).astype(int)
+      inside = (u >= 0) & (u < pixels.shape[1]) & (v >= 0) & (v < pixels.shape[0])
+      result[inside] = numpy.rint(pixels[v[inside], u[inside]] * [shade, shade, shade, 1])
+   return PIL.Image.fromarray(result)
 
 def with_namespace(identifier):
    if ':' in identifier:
