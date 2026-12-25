@@ -82,7 +82,7 @@ Current 26.4 version (also works on 26.4.1)
 + All 26.4 items (calcite, polished calcite, snow brick, and packed ice brick families, brittle ice, ice crystal, icicle, ice ball, frostbite spawn egg, new music disc)
 + Updated pack formats: data pack 129.0, resource pack 104.0
 + Tooltips opt out of 26.4's new line wrapping (`split_lines`), which would otherwise break up the preview
-+ Boxes processed by an older pack are refreshed automatically when they enter your inventory
++ Boxes processed by the 26.2 or 26.3 pack display correctly wherever they are stored, and are refreshed when they enter your inventory
 + Dyed leather and wolf armor show their color again, and dyed horse armor shows its overlay
 + Light levels, loaded crossbows, broken elytra, full beehives and bee nests, and test block modes show their own icons again
 + Unknown items show the missing texture icon instead of a raw translation key
