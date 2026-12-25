@@ -1,7 +1,7 @@
 {
    "ethan-arrowood.shulker_preview.translate": "%2$s",
-   "ethan-arrowood.shulker_preview.shulker_tooltip": "\u000b\u0011\u0012\t\u0013\u0014\t\u0015\u0016\t\u0017\u0018\t\u0019\u001a\t\u001b\u001c\t\u001d\u001e\t\u001f \t!\"\t\u0004",
-   "ethan-arrowood.shulker_preview.ender_tooltip": "\u000b#$\t&'\t()\t*+\t,-\t./\t01\t23\t45\t\u0004",
+   "ethan-arrowood.shulker_preview.shulker_tooltip": "\r\u0011\u0012\t\u0013\u0014\t\u0015\u0016\t\u0017\u0018\t\u0019\u001a\t\u001b\u001c\t\u001d\u001e\t\u001f \t!\"\t\u0004",
+   "ethan-arrowood.shulker_preview.ender_tooltip": "\r#$\t&'\t()\t*+\t,-\t./\t01\t23\t45\t\u0004",
    "ethan-arrowood.shulker_preview.empty_slot": "\u0007",
    "ethan-arrowood.shulker_preview.row_end": "\u0010",
    "ethan-arrowood.shulker_preview.overlay": "\b",
