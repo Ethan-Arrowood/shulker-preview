@@ -14,6 +14,7 @@ keeps only the glue that copies those dumps into this repo.
    Minecraft 26.4 with it installed.
 2. **Dump the images** in any loaded world:
    - **F7** — every item's inventory icon → `<minecraft>/block-images/*.png`
+     (copper golem statue poses are saved as `<item>.<pose>.png`)
    - **F8** — pot / banner / shield overlays → `<minecraft>/block-images/{pot,banner,shield}/`
 3. **Copy them into this repo** with the script here:
    ```sh

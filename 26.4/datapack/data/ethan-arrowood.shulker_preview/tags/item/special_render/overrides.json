@@ -2,9 +2,17 @@
    "values": [
       "bee_nest",
       "beehive",
+      "copper_golem_statue",
       "crossbow",
       "elytra",
+      "exposed_copper_golem_statue",
       "light",
-      "test_block"
+      "oxidized_copper_golem_statue",
+      "test_block",
+      "waxed_copper_golem_statue",
+      "waxed_exposed_copper_golem_statue",
+      "waxed_oxidized_copper_golem_statue",
+      "waxed_weathered_copper_golem_statue",
+      "weathered_copper_golem_statue"
    ]
 }
