@@ -694,13 +694,25 @@ def new_sprite(cache, negative):
       result['negative'] = next_char(cache)
    return result
 
+# one right-to-left character makes the game reorder the whole preview, scrambling the slots around it
+# skip these blocks entirely, because their unassigned characters are right-to-left too, and unicodedata doesn't say so
+SKIPPED_RANGES = [
+   (0x0590, 0x08ff), # Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan, Mandaic
+   (0x200e, 0x200f), (0x202a, 0x202e), (0x2066, 0x2069), # text direction controls
+   (0xd800, 0xdfff), # surrogates
+   (0xfb1d, 0xfdff), (0xfe70, 0xfeff), # Hebrew and Arabic presentation forms
+]
+
 def next_char(cache):
    char = cache['prev'] + 1
-   for low, high in [(0xd800, 0xdbff), (0xdc00, 0xdfff), (0x05c8, 0x05d2), (0x05e8, 0x06ff), (0x070b, 0x0710), (0x072d, 0x072f), (0x074b, 0x074f), (0x07a4, 0x07a5), (0x07b1, 0x07c2), (0x07f4, 0x07f5), (0x07fa, 0x07fc), (0x07fe, 0x0800), (0x082e, 0x0832), (0x083c, 0x0842), (0x0856, 0x0858), (0x085c, 0x0862), (0x0868, 0x0897), (0x08a0, 0x08a2), (0x08b2, 0x08b8), (0x08c5, 0x08c9), (0xfb34, 0xfb48), (0xfbbf, 0xfbd5), (0xfd8d, 0xfd94), (0xfdc5, 0xfdce), (0xfdf0, 0xfdf2), (0xfe72, 0xfe78), (0xfefa, 0xfefe)]:
-      if low <= char <= high:
-         char = high + 1
-   while char in [0x0000, 0x000a, 0x00a7, 0x0025, 0x0590, 0x05be, 0x05c0, 0x05c3, 0x05c6, 0x0608, 0x060b, 0x060d, 0x0712, 0x081a, 0x0824, 0x0828, 0x200f, 0xfb1d, 0xfb1f] or unicodedata.bidirectional(chr(char)) in ['AL', 'R', 'NSM']:
-      char += 1
+   while True:
+      skip_to = next((high + 1 for low, high in SKIPPED_RANGES if low <= char <= high), None)
+      if skip_to is not None:
+         char = skip_to
+      elif char in [0x0000, 0x000a, 0x0025, 0x00a7] or unicodedata.bidirectional(chr(char)) in ['AL', 'AN', 'R', 'NSM']:
+         char += 1
+      else:
+         break
    cache['prev'] = char
    return chr(char)
 

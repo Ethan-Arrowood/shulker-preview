@@ -87,6 +87,7 @@ Current 26.4 version (also works on 26.4.1)
 + Light levels, loaded crossbows, broken elytra, full beehives and bee nests, and test block modes show their own icons again
 + Copper golem statues show their pose
 + Unknown items show the missing texture icon instead of a raw translation key
++ Boxes holding a crafting table, crafter, creaking heart, creaking spawn egg, or creeper banner pattern no longer show a scrambled preview
 
 26.3 version
 + All 26.3 items (poplar wood set, concrete and wool slabs/stairs, cushions, straw bed, shrubs, shelf mushroom, explorer maps)
